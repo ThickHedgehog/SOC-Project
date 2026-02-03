@@ -1,0 +1,49 @@
+{
+  "name": "insurance-claim-processing",
+  "version": "1.0.0",
+  "description": "End-to-End Insurance Claim Processing System with REST, SOAP, gRPC, and GraphQL",
+  "main": "src/workflow/orchestrator.js",
+  "scripts": {
+    "start": "node src/workflow/orchestrator.js",
+    "start:rest": "node src/services/rest/server.js",
+    "start:soap": "node src/services/soap/server.js",
+    "start:grpc": "node src/services/grpc/server.js",
+    "start:graphql": "node src/services/graphql/server.js",
+    "start:all": "concurrently \"npm run start:rest\" \"npm run start:soap\" \"npm run start:grpc\" \"npm run start:graphql\"",
+    "test": "jest --coverage",
+    "test:api": "jest src/tests/",
+    "proto:generate": "grpc_tools_node_protoc --js_out=import_style=commonjs,binary:./src/services/grpc/generated --grpc_out=grpc_js:./src/services/grpc/generated --proto_path=./src/services/grpc/proto ./src/services/grpc/proto/*.proto"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5",
+    "soap": "^1.0.0",
+    "express-xml-bodyparser": "^0.3.0",
+    "@grpc/grpc-js": "^1.9.0",
+    "@grpc/proto-loader": "^0.7.10",
+    "@apollo/server": "^4.9.0",
+    "graphql": "^16.8.0",
+    "uuid": "^9.0.0",
+    "swagger-ui-express": "^5.0.0",
+    "swagger-jsdoc": "^6.2.8",
+    "axios": "^1.5.0",
+    "concurrently": "^8.2.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^6.3.3"
+  },
+  "keywords": [
+    "insurance",
+    "claim",
+    "rest",
+    "soap",
+    "grpc",
+    "graphql",
+    "microservices",
+    "workflow"
+  ],
+  "author": "Student",
+  "license": "MIT"
+}

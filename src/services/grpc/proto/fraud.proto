@@ -1,0 +1,112 @@
+syntax = "proto3";
+
+package fraud;
+
+option java_package = "com.insurance.fraud";
+option java_multiple_files = true;
+
+// Fraud Detection Service
+// Analyzes claims to determine fraud risk level
+service FraudDetectionService {
+    // Analyze a claim for fraud risk
+    rpc AnalyzeClaim(FraudAnalysisRequest) returns (FraudAnalysisResponse);
+    
+    // Check eligibility based on fraud risk and business rules
+    rpc CheckEligibility(EligibilityRequest) returns (EligibilityResponse);
+    
+    // Get fraud analysis history for a customer
+    rpc GetCustomerFraudHistory(CustomerHistoryRequest) returns (CustomerHistoryResponse);
+    
+    // Stream fraud alerts (server streaming)
+    rpc StreamFraudAlerts(AlertSubscription) returns (stream FraudAlert);
+}
+
+// Request to analyze a claim for fraud
+message FraudAnalysisRequest {
+    string claim_id = 1;
+    string customer_id = 2;
+    string policy_number = 3;
+    string claim_type = 4;
+    double claimed_amount = 5;
+    string description = 6;
+    int32 customer_claim_count = 7;  // Number of previous claims
+    repeated string previous_claim_types = 8;
+}
+
+// Response with fraud analysis results
+message FraudAnalysisResponse {
+    string claim_id = 1;
+    string risk_level = 2;  // LOW, MEDIUM, HIGH
+    double fraud_score = 3;  // 0.0 - 1.0
+    repeated FraudIndicator indicators = 4;
+    string recommendation = 5;
+    string analysis_id = 6;
+    string analyzed_at = 7;
+}
+
+// Individual fraud indicator
+message FraudIndicator {
+    string indicator_type = 1;
+    string description = 2;
+    double weight = 3;
+    bool triggered = 4;
+}
+
+// Request to check eligibility
+message EligibilityRequest {
+    string claim_id = 1;
+    string risk_level = 2;
+    double claimed_amount = 3;
+    double fraud_score = 4;
+    double high_risk_threshold = 5;  // Amount threshold for high-risk rejection
+}
+
+// Response with eligibility decision
+message EligibilityResponse {
+    string claim_id = 1;
+    bool eligible = 2;
+    string decision = 3;  // APPROVED, REJECTED, MANUAL_REVIEW
+    string reason = 4;
+    repeated string applied_rules = 5;
+    string evaluated_at = 6;
+}
+
+// Request for customer fraud history
+message CustomerHistoryRequest {
+    string customer_id = 1;
+    int32 limit = 2;
+}
+
+// Response with customer fraud history
+message CustomerHistoryResponse {
+    string customer_id = 1;
+    int32 total_analyses = 2;
+    double average_risk_score = 3;
+    repeated FraudHistoryEntry history = 4;
+}
+
+// Individual fraud history entry
+message FraudHistoryEntry {
+    string claim_id = 1;
+    string risk_level = 2;
+    double fraud_score = 3;
+    string analyzed_at = 4;
+}
+
+// Subscription for fraud alerts
+message AlertSubscription {
+    string subscriber_id = 1;
+    repeated string risk_levels = 2;  // Filter by risk levels
+    double min_fraud_score = 3;
+}
+
+// Fraud alert message
+message FraudAlert {
+    string alert_id = 1;
+    string claim_id = 2;
+    string customer_id = 3;
+    string risk_level = 4;
+    double fraud_score = 5;
+    string message = 6;
+    string timestamp = 7;
+}
